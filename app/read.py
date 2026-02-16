@@ -28,6 +28,6 @@ class ReadTool:
 
         try:
             with open(self.file_path, "r") as f:
-                return ReadToolResult(success=True, content=f.read())
+                return ReadToolResult(success=True, content=f.read().strip())
         except Exception as e:
             return ReadToolResult(success=False, error=str(e))
