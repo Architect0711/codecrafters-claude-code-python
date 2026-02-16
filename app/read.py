@@ -10,6 +10,9 @@ class ReadToolResult:
         self.content = content
         self.error = error
 
+    def __str__(self) -> str:
+        return self.content if self.success else self.error
+
 
 class ReadTool:
     def __init__(self, tool_call: ChatCompletionMessageToolCall) -> None:
