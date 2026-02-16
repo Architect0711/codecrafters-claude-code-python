@@ -51,9 +51,12 @@ def main() -> None:
     print(chat.choices[0].message.content)
 
     if chat.choices[0].message.tool_calls:
+        print(f"Found {len(chat.choices[0].message.tool_calls)} tool calls:")
         for tool_call in chat.choices[0].message.tool_calls:
+            print(f"Tool call: {tool_call.function.name}")
             match tool_call.function.name:
                 case "Read":
+                    print("Executing Read tool...")
                     tool = ReadTool(tool_call)
                     result = tool.execute()
                     print(result)
