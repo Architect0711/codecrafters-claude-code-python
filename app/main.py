@@ -3,12 +3,13 @@ import os
 import sys
 
 from openai import OpenAI
+from app.read import ReadTool
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
 
-def main():
+def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
@@ -47,8 +48,15 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
+
+    if chat.choices[0].message.tool_calls:
+        for tool_call in chat.choices[0].message.tool_calls:
+            match tool_call.function.name:
+                case "Read":
+                    tool = ReadTool(tool_call)
+                    result = tool.execute()
+                    print(result)
 
 
 if __name__ == "__main__":

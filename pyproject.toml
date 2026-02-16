@@ -5,3 +5,36 @@ requires-python = ">=3.14"
 dependencies = [
     "openai>=2.15.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+check_untyped_defs = true
+no_implicit_reexport = true
+warn_unused_ignores = true
+show_error_codes = true
+# This ensures mypy output is readable for SonarQube
+show_column_numbers = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+# Enable specific "Strict" rule sets:
+# ANN: Missing type annotations
+# D: Docstrings (optional but good for a degree)
+# TYPE: Type-checking imports
+select = ["E", "F", "ANN", "TYPE", "UP"]
+ignore = ["ANN101"] # Ignore 'self' type annotation (usually redundant)
+
+[tool.ruff.lint.language-server]
+# Integration for PyCharm's Ruff plugin
+
+[tool.black]
+line-length = 100
