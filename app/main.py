@@ -48,15 +48,15 @@ def main() -> None:
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    print(chat.choices[0].message.content)
+    print(chat.choices[0].message.content, file=sys.stderr)
 
     if chat.choices[0].message.tool_calls:
-        print(f"Found {len(chat.choices[0].message.tool_calls)} tool calls:")
+        print(f"Found {len(chat.choices[0].message.tool_calls)} tool calls:", file=sys.stderr)
         for tool_call in chat.choices[0].message.tool_calls:
-            print(f"Tool call: {tool_call.function.name}")
+            print(f"Tool call: {tool_call.function.name}", file=sys.stderr)
             match tool_call.function.name:
                 case "Read":
-                    print("Executing Read tool...")
+                    print("Executing Read tool...", file=sys.stderr)
                     tool = ReadTool(tool_call)
                     result = tool.execute()
                     print(result)
