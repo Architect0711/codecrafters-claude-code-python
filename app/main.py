@@ -4,6 +4,7 @@ import sys
 
 from openai import OpenAI
 from app.read import ReadTool
+from app.write import WriteTool
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
@@ -45,7 +46,28 @@ def main() -> None:
                         "required": ["file_path"]
                     }
                 }
-            }]
+            }, {
+                "type": "function",
+                "function": {
+                    "name": "Write",
+                    "description": "Write content to a file",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["file_path", "content"],
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path of the file to write to"
+                            },
+                            "content": {
+                                "type": "string",
+                                "description": "The content to write to the file"
+                            }
+                        }
+                    }
+                }
+            }
+            ]
         )
 
         if not chat.choices or len(chat.choices) == 0:
@@ -67,12 +89,17 @@ def main() -> None:
                             result = tool.execute()
                             conversation_history.append(
                                 {"role": "tool", "tool_call_id": tool.id, "content": result.content})
+                        case "Write":
+                            print("Executing Write tool...", file=sys.stderr)
+                            tool = WriteTool(tool_call)
+                            result = tool.execute()
+                            conversation_history.append(
+                                {"role": "tool", "tool_call_id": tool.id, "content": str(result)})
             else:
                 print(chat.choices[0].message.content)
                 run = False
         else:
             run = False
-
 
 
 if __name__ == "__main__":
