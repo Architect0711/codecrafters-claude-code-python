@@ -3,6 +3,7 @@ import os
 import sys
 
 from openai import OpenAI
+from app.bash import BashTool
 from app.read import ReadTool
 from app.write import WriteTool
 
@@ -66,6 +67,22 @@ def main() -> None:
                         }
                     }
                 }
+            }, {
+                "type": "function",
+                "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["command"],
+                        "properties": {
+                            "command": {
+                                "type": "string",
+                                "description": "The command to execute"
+                            }
+                        }
+                    }
+                }
             }
             ]
         )
@@ -92,6 +109,12 @@ def main() -> None:
                         case "Write":
                             print("Executing Write tool...", file=sys.stderr)
                             tool = WriteTool(tool_call)
+                            result = tool.execute()
+                            conversation_history.append(
+                                {"role": "tool", "tool_call_id": tool.id, "content": str(result)})
+                        case "Bash":
+                            print("Executing Bash tool...", file=sys.stderr)
+                            tool = BashTool(tool_call)
                             result = tool.execute()
                             conversation_history.append(
                                 {"role": "tool", "tool_call_id": tool.id, "content": str(result)})

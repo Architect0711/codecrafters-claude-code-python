@@ -3,15 +3,7 @@ import os
 
 from openai.types.chat import ChatCompletionMessageToolCall
 
-
-class WriteToolResult:
-    def __init__(self, success: bool, content: str = None, error: str = None) -> None:
-        self.success = success
-        self.content = content
-        self.error = error
-
-    def __str__(self) -> str:
-        return self.content if self.success else self.error
+from app.tool_result import ToolResult
 
 
 class WriteTool:
@@ -24,11 +16,11 @@ class WriteTool:
         self.file_path = args["file_path"]
         self.content = args["content"]
 
-    def execute(self) -> WriteToolResult:
+    def execute(self) -> ToolResult:
         try:
             os.makedirs(os.path.dirname(self.file_path), exist_ok=True)
             with open(self.file_path, "w") as f:
                 f.write(self.content)
-            return WriteToolResult(success=True, content=f"Successfully wrote to {self.file_path}")
+            return ToolResult(success=True, content=f"Successfully wrote to {self.file_path}")
         except Exception as e:
-            return WriteToolResult(success=False, error=str(e))
+            return ToolResult(success=False, error=str(e))
